@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Krikbuzz Live — Real-Time Cricket Match Centre</title>
+    <meta
+      name="description"
+      content="Real-time cricket match centre with live WebSocket ball feed, over predictions, leaderboard, moderated fan chat, and grounded match Q&A."
+    />
+    <meta property="og:title" content="Krikbuzz Live — Real-Time Cricket Match Centre" />
+    <meta
+      property="og:description"
+      content="Real-time cricket match centre with live WebSocket ball feed, over predictions, leaderboard, moderated fan chat, and grounded match Q&A."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0D6B4B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Krikbuzz" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('krikbuzz-theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F5F6F3] text-[#111815] dark:bg-[#0B110F] dark:text-[#F1F5F3] antialiased selection:bg-[#0D6B4B]/20 selection:text-[#0D6B4B] dark:selection:bg-[#22A072]/30 dark:selection:text-[#6EE7B7]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
