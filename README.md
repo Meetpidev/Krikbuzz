@@ -2,6 +2,8 @@
 
 A real-time, mobile-first cricket match centre featuring live WebSocket ball streaming, over predictions, a live leaderboard, moderated fan chat, non-blocking commentary, grounded "Ask the match" Q&A (with voice input), live win probability, projected totals & chase calculator, batter-vs-bowler matchups, Manhattan & worm SVG charts, phase breakdowns, partnership timelines, crowd reactions, live fan polls, spoken audio commentary, milestone alerts, keyboard shortcuts, dark mode, and offline-capable PWA scorecard support.
 
+Live Link: https://krikbuzz-kpck-fktnrxpac-meetpidevs-projects.vercel.app/
+
 > Looking for system diagrams, ERD data model, scaling design, failure modes, and engineering trade-offs? See **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
 ## Folder Structure
