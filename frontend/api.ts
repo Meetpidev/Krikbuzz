@@ -14,7 +14,7 @@ import {
   WicketType,
 } from './types';
 
-const DEFAULT_API_BASE_URL = 'https://krikbuzz-backend-mocha.vercel.app';
+const DEFAULT_API_BASE_URL = 'https://krikbuzz-backend.onrender.com';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
 export const REALTIME_BASE_URL = (import.meta.env.VITE_WS_URL || API_BASE_URL.replace(/^http/i, 'ws')).replace(/\/+$/, '');
