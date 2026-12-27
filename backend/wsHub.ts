@@ -117,7 +117,8 @@ export class MatchWebSocketHub {
     this.boundUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer) => {
       try {
         const url = new URL(req.url || '/', 'http://localhost');
-        if (url.pathname !== '/ws') {
+        const routedFromVercel = url.pathname === '/api/index' && url.searchParams.get('route') === 'ws';
+        if (url.pathname !== '/ws' && !routedFromVercel) {
           return;
         }
         this.wss.handleUpgrade(req, socket, head, (ws) => {
