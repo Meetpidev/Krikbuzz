@@ -14,6 +14,21 @@ const isProd = process.env.NODE_ENV === 'production';
 async function bootstrap() {
   const app = express();
   app.set('trust proxy', 1);
+
+  // The browser client may be hosted on a different origin from this API.
+  // Requests use bearer tokens rather than cookies, so wildcard access is safe here.
+  app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '512kb' }));
 
   const store = new KrikbuzzStore();

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { REALTIME_BASE_URL } from '../api';
 import {
   BallRecord,
   ChatMessage,
@@ -72,8 +73,7 @@ export function useMatchStream(matchId: string, callbacks?: StreamCallbacks) {
       }
 
       setConnection(retryCount === 0 ? 'connecting' : 'reconnecting');
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = `${proto}//${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${lastSeqRef.current}`;
+      const url = `${REALTIME_BASE_URL}/ws?matchId=${encodeURIComponent(matchId)}&since=${lastSeqRef.current}`;
 
       try {
         ws = new WebSocket(url);

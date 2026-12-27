@@ -32,7 +32,7 @@ import { useMatchStream } from './hooks/useMatchStream';
 import { useTheme } from './hooks/useTheme';
 import { AppTab, BallRecord, MatchInfo, MatchScoreboard, User } from './types';
 import {
-  buildSpokenCommentary,
+  buildThreeBallSummary,
   isSpeechSupported,
   speakCommentary,
   stopCommentary,
@@ -59,6 +59,8 @@ export default function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const lastSpokenSeqRef = React.useRef<number>(0);
+  const spokenMatchIdRef = React.useRef(selectedMatchId);
+  const spokenBallGroupRef = React.useRef<BallRecord[]>([]);
   const seenMilestonesRef = React.useRef<Set<string>>(new Set());
 
   const showToast = useCallback((text: string) => {
@@ -175,15 +177,28 @@ export default function App() {
     warmUpVoices();
   }, []);
 
-  // Hands-free audio commentary readout for every new delivery (with factual fallback)
+  // Speak one short recap after every three new deliveries.
   useEffect(() => {
-    if (!audioCommentary || !isSpeechSupported()) return;
     const latest = [...stream.balls].sort((a, b) => b.seq - a.seq)[0];
-    if (!latest || latest.seq <= lastSpokenSeqRef.current) return;
-    lastSpokenSeqRef.current = latest.seq;
-    const text = latest.commentary || buildSpokenCommentary(latest);
-    speakCommentary(text);
-  }, [audioCommentary, stream.balls]);
+    if (spokenMatchIdRef.current !== selectedMatchId) {
+      spokenMatchIdRef.current = selectedMatchId;
+      lastSpokenSeqRef.current = latest?.seq ?? 0;
+      spokenBallGroupRef.current = [];
+      return;
+    }
+    if (!audioCommentary || !isSpeechSupported()) return;
+    const newBalls = stream.balls
+      .filter((ball) => ball.seq > lastSpokenSeqRef.current)
+      .sort((a, b) => a.seq - b.seq);
+    for (const ball of newBalls) {
+      lastSpokenSeqRef.current = ball.seq;
+      spokenBallGroupRef.current.push(ball);
+      if (spokenBallGroupRef.current.length === 3) {
+        speakCommentary(buildThreeBallSummary(spokenBallGroupRef.current), false);
+        spokenBallGroupRef.current = [];
+      }
+    }
+  }, [audioCommentary, selectedMatchId, stream.balls]);
 
   // Persist latest live scoreboard for offline PWA reading
   const activeMatch = matches.find((m) => m.id === selectedMatchId) ?? matches[0] ?? null;
@@ -239,16 +254,10 @@ export default function App() {
         showToast('Audio commentary muted.');
         return false;
       }
-      const latest = [...stream.balls].sort((a, b) => b.seq - a.seq)[0];
-      if (latest) {
-        lastSpokenSeqRef.current = latest.seq;
-        speakCommentary(
-          `Audio commentary on. ${latest.commentary || buildSpokenCommentary(latest)}`
-        );
-      } else {
-        speakCommentary('Audio commentary is now on.');
-      }
-      showToast('Audio commentary enabled — speaking each ball.');
+      const latestSeq = stream.balls.reduce((max, ball) => Math.max(max, ball.seq), 0);
+      lastSpokenSeqRef.current = latestSeq;
+      spokenBallGroupRef.current = [];
+      showToast('Audio recaps enabled - one short update every three balls.');
       return true;
     });
   }, [stream.balls, showToast]);
@@ -385,7 +394,7 @@ export default function App() {
               type="button"
               onClick={toggleAudioCommentary}
               aria-pressed={audioCommentary}
-              title={audioCommentary ? 'Mute audio commentary (M)' : 'Listen to live commentary (M)'}
+              title={audioCommentary ? 'Mute three-ball audio recaps (M)' : 'Hear a short recap every three balls (M)'}
               className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 audioCommentary
                   ? 'border-[#0D6B4B] bg-[#EFFAF5] text-[#0D6B4B] dark:border-[#22A072] dark:bg-[#132920] dark:text-[#6EE7B7]'
@@ -505,7 +514,7 @@ export default function App() {
                             onClick={() => setActiveTab('predict')}
                             className="mt-0.5 text-xs font-semibold text-[#6EE7B7] underline-offset-2 hover:underline"
                           >
-                            {activeInn?.nextOpenOver ? 'Predict runs →' : 'View leaderboard →'}
+                            {activeInn?.nextOpenOver ? 'Predict runs â†’' : 'View leaderboard â†’'}
                           </button>
                         </div>
                       </div>

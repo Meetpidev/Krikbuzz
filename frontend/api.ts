@@ -14,6 +14,11 @@ import {
   WicketType,
 } from './types';
 
+const DEFAULT_API_BASE_URL = 'https://krikbuzz-backend-mocha.vercel.app';
+
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
+export const REALTIME_BASE_URL = (import.meta.env.VITE_WS_URL || API_BASE_URL.replace(/^http/i, 'ws')).replace(/\/+$/, '');
+
 export class ApiError extends Error {
   readonly status: number;
   readonly reason?: string;
@@ -39,7 +44,7 @@ async function request<T>(
     headers.Authorization = `Bearer ${opts.token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     method: opts?.method ?? 'GET',
     headers,
     body: opts?.body !== undefined ? JSON.stringify(opts.body) : undefined,

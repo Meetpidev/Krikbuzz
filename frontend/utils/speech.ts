@@ -34,6 +34,31 @@ export function buildSpokenCommentary(ball: BallRecord): string {
   return `${ball.batter} takes ${ball.runsOffBat} run${ball.runsOffBat === 1 ? '' : 's'} off ${ball.bowler}.`;
 }
 
+/** Builds one brief recap for a completed group of three deliveries. */
+export function buildThreeBallSummary(balls: BallRecord[]): string {
+  const describe = (ball: BallRecord): string => {
+    if (ball.isWicket) {
+      const dismissed = ball.dismissedBatter || ball.batter;
+      const runs = ball.totalRuns > 0 ? `, ${ball.totalRuns} run${ball.totalRuns === 1 ? '' : 's'}` : '';
+      return `wicket, ${dismissed} out${runs}`;
+    }
+    if (ball.extraType === 'WD') return `wide, ${ball.totalRuns} run${ball.totalRuns === 1 ? '' : 's'}`;
+    if (ball.extraType === 'NB') return `no-ball, ${ball.totalRuns} run${ball.totalRuns === 1 ? '' : 's'}`;
+    if (ball.extraType === 'B') return `bye, ${ball.extraRuns} run${ball.extraRuns === 1 ? '' : 's'}`;
+    if (ball.extraType === 'LB') return `leg bye, ${ball.extraRuns} run${ball.extraRuns === 1 ? '' : 's'}`;
+    if (ball.runsOffBat === 0) return 'dot ball';
+    if (ball.runsOffBat === 4) return `four by ${ball.batter}`;
+    if (ball.runsOffBat === 6) return `six by ${ball.batter}`;
+    return `${ball.runsOffBat} run${ball.runsOffBat === 1 ? '' : 's'} by ${ball.batter}`;
+  };
+
+  const outcomes = balls.slice(-3).map(describe);
+  if (outcomes.length === 1) return `Ball update: ${outcomes[0]}.`;
+  if (outcomes.length === 2) return `Ball update: ${outcomes[0]}, then ${outcomes[1]}.`;
+  if (outcomes.length === 3) return `Last three balls: ${outcomes[0]}, ${outcomes[1]}, and ${outcomes[2]}.`;
+  return '';
+}
+
 export function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 }

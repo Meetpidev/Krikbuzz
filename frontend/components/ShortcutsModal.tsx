@@ -11,7 +11,7 @@ const SHORTCUTS: Array<{ keys: string; desc: string }> = [
   { keys: '2', desc: 'Switch to Scorecard & analytics' },
   { keys: '3', desc: 'Switch to Over Predictions' },
   { keys: '4', desc: 'Switch to Fan Chat' },
-  { keys: 'M', desc: 'Toggle spoken audio commentary' },
+  { keys: 'M', desc: 'Toggle short audio recaps every three balls' },
   { keys: 'C', desc: 'Copy live score summary to clipboard' },
   { keys: 'D', desc: 'Toggle light / dark theme' },
   { keys: '?', desc: 'Open or close this shortcuts dialog' },
